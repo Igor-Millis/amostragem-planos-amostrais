@@ -1,0 +1,465 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[top=3cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\AtBeginDocument{\renewcommand{\contentsname}{Sumário}\renewcommand{\tablename}{Tabela}\renewcommand{\figurename}{Figura}\renewcommand{\refname}{Referências}\renewcommand{\appendixname}{Apêndice}}
+\captionsetup{font=small,labelfont=bf,labelsep=endash}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+\numberwithin{equation}{section}
+
+% ---------------------------------------------------------------------
+% Dados da capa: preencha antes de enviar
+\newcommand{\instituicao}{[Nome da instituição]}
+\newcommand{\curso}{[Curso]}
+\newcommand{\aluno}{[Nome completo do(a) aluno(a)]}
+\newcommand{\matricula}{[Matrícula]}
+\newcommand{\localdata}{[Cidade], dezembro de 2026}
+% ---------------------------------------------------------------------
+
+\newcommand{\Var}{\operatorname{V}}
+\newcommand{\Vh}{\widehat{\operatorname{V}}}
+\newcommand{\EP}{\operatorname{EP}}
+\newcommand{\resposta}{\par\smallskip\noindent\textbf{Resposta.}\ }
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\small\thepage}
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,
+  numbers=left,numberstyle=\tiny\color{gray},frame=lines,framesep=4pt,
+  commentstyle=\color{gray!70!black}\itshape,keywordstyle=\bfseries,stringstyle=\color{black!75},
+  showstringspaces=false,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1 {Á}{{\'A}}1 {Â}{{\^A}}1 {Ã}{{\~A}}1
+           {Í}{{\'I}}1 {Ç}{{\c C}}1}
+
+\input{valores.tex}
+
+\begin{document}
+
+%======================================================================
+\begin{titlepage}
+\centering
+{\large\MakeUppercase{\instituicao}}\\[4pt]
+{\large \curso}\\[4pt]
+{\large Disciplina: Amostragem}\\[4cm]
+{\large\aluno}\\[2pt]
+{\normalsize Matrícula: \matricula}\\[3.2cm]
+{\LARGE\bfseries Planos Amostrais, Estimação e\\[4pt] Eficiência Comparativa}\\[14pt]
+{\large Relatório técnico do trabalho prático aplicado}\\[2.2cm]
+\hfill\begin{minipage}{0.55\linewidth}\small
+Relatório apresentado à disciplina de Amostragem como requisito de avaliação do trabalho prático, sob orientação do Prof.~Bartolomeu.
+\end{minipage}
+\vfill
+{\large\localdata}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+\onehalfspacing
+
+%======================================================================
+\section{Introdução}
+
+Este relatório apresenta a resolução do trabalho prático da disciplina de Amostragem. O objetivo é estimar características de uma população finita sob diferentes planos amostrais e comparar a precisão dos resultados com os valores populacionais conhecidos.
+
+A base de dados (\texttt{Trabalho\_Amostragem\_Base\_Revisada.xlsx}) contém um cadastro simulado de $N=\vN$ domicílios, distribuídos em sete localidades. A aba \textit{AmostraSorteada} traz $n=\vn$ domicílios selecionados por amostragem aleatória simples (AAS) sem reposição.
+
+O trabalho está organizado conforme as seis questões do enunciado:
+\begin{itemize}[nosep]
+\item cálculo dos parâmetros populacionais (Seção~\ref{sec:param});
+\item estimação por AAS (Seção~\ref{sec:aas});
+\item estimação por razão com variável auxiliar (Seção~\ref{sec:razao});
+\item amostragem conglomerada em um estágio (Seção~\ref{sec:ac1s});
+\item planejamento de uma amostragem estratificada (Seção~\ref{sec:ae});
+\item síntese comparativa (Seção~\ref{sec:sintese}).
+\end{itemize}
+
+Os cálculos foram feitos em Python~3.12, com as bibliotecas \texttt{pandas}, \texttt{numpy} e \texttt{matplotlib}; o código completo está no Apêndice~\ref{ap:codigo}. As fórmulas seguem Cochran (1965) e Silva, Bianchini e Dias.
+
+%======================================================================
+\section{Base de dados e preparação}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Dicionário de variáveis da base.}
+\begin{tabular}{@{}lll@{}}\toprule
+Variável & Domínio & Descrição\\\midrule
+\texttt{num} & 1 a 12.215 & identificador do domicílio (unidade elementar)\\
+\texttt{local} & Localidade A a G & localidade geográfica (conglomerado)\\
+\texttt{sexo} & masculino, feminino & sexo do respondente\\
+\texttt{ensino} & fundamental, médio, superior, pós & grau de instrução do respondente\\
+\texttt{tam} & 1 a 5 & número de moradores no domicílio\\
+\texttt{renda} & 1 a 15 SM & renda familiar mensal, em salários mínimos\\
+\texttt{fumantes} & 1 a 5 & número de moradores fumantes\\
+\texttt{prog\_alim} & 0 = não, 1 = sim & participação no Programa de Alimentação Popular\\\bottomrule
+\end{tabular}
+\end{table}
+
+Antes das análises, verificou-se que a aba \textit{População-aTrabalhar} possui \vN{} registros com identificadores únicos e que os 600 identificadores da aba \textit{AmostraSorteada} são distintos e estão todos na população.
+
+As categorias \texttt{"feminino "} e \texttt{"medio "} apresentavam um espaço ao final do texto. Esses espaços foram removidos para que cada categoria formasse um único grupo nas análises por \texttt{sexo} e \texttt{ensino}. Nenhuma variável numérica foi alterada.
+
+%======================================================================
+\section{Parâmetros populacionais (Questão 1)}\label{sec:param}
+
+Com os \vN{} registros da população, calcularam-se os parâmetros que servem de referência para avaliar os estimadores das seções seguintes:
+\begin{gather}
+\mu_{renda}=\frac{1}{N}\sum_{i=1}^{N}\text{renda}_i,\qquad
+\mu_{tam}=\frac{1}{N}\sum_{i=1}^{N}\text{tam}_i,\qquad
+T_{mor}=\sum_{i=1}^{N}\text{tam}_i, \label{eq:param1}\\
+P_{prog}=\frac{1}{N}\sum_{i=1}^{N}\text{prog}_i,\qquad
+T_{fum}=\sum_{i=1}^{N}\text{fumantes}_i,\qquad
+R=\frac{T_{fum}}{T_{mor}}. \label{eq:param2}
+\end{gather}
+
+\begin{table}[H]\centering
+\caption{Parâmetros populacionais ($N=\vN$).}\label{tab:param}
+\begin{tabular}{@{}llr@{}}\toprule
+Item & Parâmetro & Valor\\\midrule
+a) & Renda média familiar, $\mu_{renda}$ (SM) & $\vmuRenda$\\
+b) & Tamanho médio das famílias, $\mu_{tam}$ & $\vmuTam$\\
+c) & Total de moradores, $T_{moradores}$ & $\vTMor$\\
+d) & Proporção de famílias no programa, $P_{prog}$ & $\vPProg$\\
+e) & Total de fumantes, $T_{fumantes}$ & $\vTFum$\\
+e) & Razão de fumantes por morador, $R$ & $\vRFum$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\resposta Na população, a renda média familiar é de $\vmuRenda$ salários mínimos e cada família tem, em média, $\vmuTam$ moradores, totalizando $\vTMor$ residentes. Ao todo, $\vNProg$ famílias participam do programa, o que corresponde a $P_{prog}=\vPProg$ ($\vPProgPct\%$). Há $\vTFum$ fumantes, o que dá uma razão de $R=\vRFum$ fumantes por morador.
+
+%======================================================================
+\section{Amostragem aleatória simples sem reposição (Questão 2)}\label{sec:aas}
+
+\subsection{Estimadores}
+Na AAS sem reposição, todas as amostras de tamanho $n$ têm a mesma probabilidade de seleção. Assim, a média amostral é um estimador não viesado da média populacional, e $s^2$ é não viesado para $S^2$ (Cochran, 1965, cap.~2--3). Os estimadores usados foram:
+\begin{gather}
+\bar y=\frac{1}{n}\sum_{i\in s}y_i,\qquad \Vh(\bar y)=(1-f)\,\frac{s^2}{n},\qquad \EP(\bar y)=\sqrt{\Vh(\bar y)}, \label{eq:aas-media}\\
+\hat T=N\,\bar y,\qquad \Vh(\hat T)=N^2(1-f)\,\frac{s^2}{n}, \label{eq:aas-total}\\
+\hat p=\frac{a}{n},\qquad \Vh(\hat p)=(1-f)\,\frac{\hat p(1-\hat p)}{n-1}, \label{eq:aas-prop}
+\end{gather}
+em que $s^2=\frac{1}{n-1}\sum_{i\in s}(y_i-\bar y)^2$, $a$ é o número de famílias da amostra no programa e $f=n/N=\vf$. O fator $1-f=\vfpc$ é a correção para população finita.
+
+O total é a média multiplicada pela constante $N$; por isso sua variância é multiplicada por $N^2$. A proporção é a média de uma variável 0/1; nesse caso, $s^2=\frac{n}{n-1}\hat p(1-\hat p)$, o que explica o denominador $n-1$ em \eqref{eq:aas-prop}.
+
+\subsection{Resultados dos itens (a) a (d)}
+
+\textbf{(a) Renda média.} Por \eqref{eq:aas-media}:
+\[
+\bar y_{renda}=\vaasRenda,\qquad \Vh(\bar y_{renda})=\vfpc\times\frac{\vaasSRenda}{600}=\vaasVRenda,\qquad \EP=\vaasEPRenda.
+\]
+
+\textbf{(b) Tamanho médio das famílias.}
+\[
+\bar y_{tam}=\vaasTam,\qquad \Vh(\bar y_{tam})=\vfpc\times\frac{\vaasSTam}{600}=\vaasVTam,\qquad \EP=\vaasEPTam.
+\]
+
+\textbf{(c) Total de moradores.} Por \eqref{eq:aas-total}:
+\begin{gather*}
+\hat T_{mor}=\vN\times\vaasTam=\vaasTMor,\\
+\Vh(\hat T_{mor})=N^2\,\Vh(\bar y_{tam})=\vaasVTMor,\qquad \EP=\vaasEPTMor.
+\end{gather*}
+
+\textbf{(d) Proporção no programa.} Das 600 famílias, $a=\vaasNSim$ participam do programa. Por \eqref{eq:aas-prop}:
+\begin{gather*}
+\hat p=\frac{\vaasNSim}{600}=\vaasP,\\
+\Vh(\hat p)=\vfpc\times\frac{\vaasP\,(1-\vaasP)}{599}=\vaasVP,\qquad \EP=\vaasEPP.
+\end{gather*}
+
+\begin{table}[H]\centering
+\caption{Estimativas sob AAS ($n=600$).}\label{tab:aas}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Item & Parâmetro & Estimativa & $\Vh$ & EP & CV\\\midrule
+a) & Renda média (SM) & $\vaasRenda$ & $\vaasVRenda$ & $\vaasEPRenda$ & $\vaasCVRenda\%$\\
+b) & Tamanho médio & $\vaasTam$ & $\vaasVTam$ & $\vaasEPTam$ & $\vaasCVTam\%$\\
+c) & Total de moradores & $\vaasTMor$ & $\vaasVTMor$ & $\vaasEPTMor$ & $\vaasCVTMor\%$\\
+d) & Proporção no programa & $\vaasP$ & $\vaasVP$ & $\vaasEPP$ & $\vaasCVP\%$\\\bottomrule
+\end{tabular}
+\end{table}
+
+O coeficiente de variação do total ($\vaasCVTMor\%$) é igual ao da média do tamanho: multiplicar por uma constante não altera o erro relativo.
+
+\subsection{Intervalo de 98\% de confiança para $P_{prog}$ (item e)}
+Como $n\hat p$ e $n(1-\hat p)$ são grandes, o Teorema Central do Limite garante que $\hat p$ tem distribuição aproximadamente normal. Com $z_{0{,}99}=2{,}33$:
+\begin{equation}
+IC_{98\%}(P)=\hat p\pm z_{0{,}99}\,\EP(\hat p)=\vaasP\pm2{,}33\times\vaasEPP=[\,\vaasLI\ ;\ \vaasLS\,].
+\end{equation}
+
+\resposta O intervalo de 98\% para a proporção de famílias atendidas pelo programa vai de $\vaasLI$ a $\vaasLS$. Ele contém o valor populacional $P_{prog}=\vPProg$. Em 98\% das amostras possíveis, um intervalo construído dessa forma conteria o parâmetro.
+
+%======================================================================
+\section{Estimação por razão (Questão 3)}\label{sec:razao}
+
+\subsection{Justificativa e estimadores}
+O número de fumantes ($y$) tende a crescer com o tamanho da família ($x$). Como o total de moradores é conhecido por registro censitário ($T_x=\vrazTx$), essa informação pode corrigir o estimador: se a amostra contiver famílias maiores que a média populacional, o fator $T_x/\bar x$ compensa o excesso. Os estimadores são:
+\begin{gather}
+\hat R=\frac{\bar y}{\bar x}=\frac{\sum_{i\in s}y_i}{\sum_{i\in s}x_i},\qquad
+\Vh(\hat R)\approx\frac{1-f}{n\,\bar X^{2}}\,s_e^2, \label{eq:raz-R}\\
+s_e^2=\frac{1}{n-1}\sum_{i\in s}(y_i-\hat R x_i)^2=s_y^2+\hat R^2s_x^2-2\hat R\,s_{xy}, \label{eq:raz-se}\\
+\hat T_{y,raz}=\hat R\,T_x,\qquad \Vh(\hat T_{y,raz})=T_x^2\,\Vh(\hat R)=\frac{N^2(1-f)}{n}\,s_e^2. \label{eq:raz-T}
+\end{gather}
+
+A variância de $\hat R$ é aproximada pela linearização de Taylor (método delta). Como $\hat R-R\approx(\bar y-R\bar x)/\bar X=\bar e/\bar X$, com $e_i=y_i-Rx_i$, a variância de $\hat R$ é essencialmente a variância de uma média de resíduos, dividida por $\bar X^2$ (Cochran, 1965, cap.~6). Usou-se $\bar X=T_x/N=\vrazXbar$, conhecido. Com $\bar x$ amostral no denominador, obtém-se $\vrazVRxbar$, praticamente o mesmo valor.
+
+\subsection{Razão de fumantes por morador (item a)}
+Na amostra, $\bar y=\vrazybar$, $\bar x=\vrazxbar$, $s_y^2=\vrazsQy$, $s_x^2=\vrazsQx$ e $s_{xy}=\vrazsxy$. Por \eqref{eq:raz-R} e \eqref{eq:raz-se}:
+\begin{gather*}
+\hat R=\frac{\vrazybar}{\vrazxbar}=\vrazR,\qquad
+s_e^2=\vrazsQy+\vrazR^2(\vrazsQx)-2(\vrazR)(\vrazsxy)=\vrazsQe,\\
+\Vh(\hat R)=\frac{\vfpc}{600\times\vrazXbar^2}\times\vrazsQe=\vrazVR,\qquad \EP(\hat R)=\vrazepR.
+\end{gather*}
+
+\subsection{Total de fumantes pelo estimador de razão (item b)}
+Por \eqref{eq:raz-T}:
+\begin{gather*}
+\hat T_{y,raz}=\vrazR\times\vrazTx=\vrazTrazao,\\
+\Vh(\hat T_{y,raz})=\vrazTx^2\times\vrazVR=\vrazVTrazao,\qquad \EP=\vrazepTrazao.
+\end{gather*}
+
+\subsection{Comparação com o estimador de expansão (item c)}
+O estimador de expansão da AAS, por \eqref{eq:aas-total}, fornece
+\begin{gather*}
+\hat T_{y,AAS}=N\bar y=\vN\times\vrazybar=\vrazTaas,\\
+\Vh(\hat T_{y,AAS})=N^2(1-f)\frac{s_y^2}{n}=\vrazVTaas,\qquad \EP=\vrazepTaas.
+\end{gather*}
+
+\begin{table}[H]\centering
+\caption{Total de fumantes: estimador de razão e expansão simples ($T_{fum}=\vTFum$).}\label{tab:razao}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Estimador & Estimativa & Erro & $\Vh$ & EP & CV\\\midrule
+Expansão, $N\bar y$ & $\vrazTaas$ & $+\vrazErroTaas$ & $\vrazVTaas$ & $\vrazepTaas$ & $\vrazCVTaas\%$\\
+Razão, $\hat R\,T_x$ & $\vrazTrazao$ & $\vrazErroTraz$ & $\vrazVTrazao$ & $\vrazepTrazao$ & $\vrazCVTraz\%$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figuras/f2_razao.png}
+\caption{À esquerda, tamanho da família e número de fumantes na amostra, com a reta de inclinação $\hat R$ pela origem. À direita, estimativas do total de fumantes $\pm$ 1 erro-padrão.}\label{fig:razao}
+\end{figure}
+
+\resposta O estimador de razão ficou mais próximo do total verdadeiro (erro de $\vrazErroTraz$ contra $+\vrazErroTaas$) e teve variância menor. A eficiência relativa é
+\[
+\frac{\Vh(\hat T_{y,AAS})}{\Vh(\hat T_{y,raz})}=\frac{\vrazVTaas}{\vrazVTrazao}=\vrazEfic,
+\]
+isto é, a variância caiu $\vrazGanho\%$. O uso da variável auxiliar \texttt{tam} aumentou a precisão pelos seguintes motivos:
+\begin{enumerate}[nosep,leftmargin=*]
+\item \textbf{Condição de Cochran.} O estimador de razão é mais eficiente que a expansão quando $\rho>\mathrm{CV}_x/(2\,\mathrm{CV}_y)$. Aqui $\rho=\vrazrho$ e $\mathrm{CV}_x/(2\,\mathrm{CV}_y)=\vrazcvx/(2\times\vrazcvy)=\vrazlimiar$; a condição é satisfeita.
+\item \textbf{Resíduos menores.} A variância da razão depende de $s_e^2=\vrazsQe$, e não de $s_y^2=\vrazsQy$. A parte da variação do número de fumantes explicada pelo tamanho da família deixa de entrar como erro.
+\item \textbf{Correção do desequilíbrio amostral.} A amostra tem famílias um pouco maiores ($\bar x=\vrazxbar$) que a população ($\bar X=\vrazXbar$). A expansão herdou esse excesso; a razão o corrige pelo fator $T_x/\bar x$.
+\item \textbf{Viés desprezível.} O estimador de razão é viesado, mas o viés relativo aproximado é de $\vrazVies\%$ com $n=600$.
+\end{enumerate}
+
+%======================================================================
+\section{Conglomerados em um estágio (Questão 4)}\label{sec:ac1s}
+
+\subsection{Plano amostral (item a)}
+As $A=7$ localidades foram tomadas como unidades primárias de amostragem (conglomerados), com tamanhos $M_i$ desiguais, de 1.664 a 1.870 domicílios. O plano consiste em:
+\begin{enumerate}[nosep,leftmargin=*]
+\item ordenar as localidades de A a G;
+\item sortear $a=3$ delas por AAS sem reposição, de modo que cada localidade tem probabilidade de inclusão $\pi_i=a/A=3/7$;
+\item observar todos os domicílios das localidades sorteadas (um único estágio).
+\end{enumerate}
+O sorteio foi feito em Python com a semente \vsemente:
+\begin{center}\small\texttt{numpy.random.default\_rng(\vsemente).choice(7, size=3, replace=False)}\end{center}
+As localidades sorteadas foram \textbf{\vsorteadas}, que somam $\sum M_i=\vacSomaM$ domicílios ($\vacNcPct\%$ da população).
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Totais e médias por localidade ($^\star$ indica localidade sorteada; $t_i$ é o total da variável no conglomerado).}\label{tab:local}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Local & $M_i$ & $t_{renda}$ & $t_{tam}$ & $t_{prog}$ & Renda média & Tam.\ médio & $p_i$\\\midrule
+\vtabLocal
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figuras/f3_conglomerados.png}
+\caption{Tamanho e médias das localidades (em laranja, as sorteadas). As médias variam pouco entre localidades.}\label{fig:conglom}
+\end{figure}
+
+\subsection{Estimadores}
+Para o total, usou-se o estimador de Horvitz--Thompson; para médias e proporções por elemento, o estimador de razão:
+\begin{gather}
+\hat T_{HT}=\sum_{i\in s}\frac{t_i}{\pi_i}=\frac{A}{a}\sum_{i\in s}t_i,\qquad
+\Vh(\hat T_{HT})=A^2\,\frac{1-f_c}{a}\,s_t^2,\qquad s_t^2=\frac{1}{a-1}\sum_{i\in s}(t_i-\bar t)^2, \label{eq:ht}\\
+\hat{\bar Y}_R=\frac{\sum_{i\in s}t_i}{\sum_{i\in s}M_i},\qquad
+\Vh(\hat{\bar Y}_R)=\frac{1-f_c}{a\,\bar M^2}\,s_d^2,\qquad s_d^2=\frac{1}{a-1}\sum_{i\in s}\big(t_i-\hat{\bar Y}_RM_i\big)^2, \label{eq:ac-raz}
+\end{gather}
+com $f_c=a/A=3/7$, $1-f_c=\vacFpc$ e $\bar M=N/A=\vacMbar$.
+
+\subsection{Estimativas (item b)}
+\textbf{Renda média.} $\hat{\bar Y}_R=\vacSomaRenda/\vacSomaM=\vacRenda$, com $s_d^2=\vacSdRenda$ e
+$\Vh=\dfrac{\vacFpc}{3\times\vacMbar^2}\times\vacSdRenda=\vacVRenda$.
+
+\textbf{Tamanho médio.} $\hat{\bar Y}_R=\vacSomaTam/\vacSomaM=\vacTam$, com $s_d^2=\vacSdTam$ e $\Vh=\vacVTam$.
+
+\textbf{Total de moradores.} $\hat T_{HT}=\tfrac{7}{3}\times\vacSomaTam=\vacTTam$, com $s_t^2=\vacStTam$ e
+$\Vh=49\times\dfrac{\vacFpc}{3}\times\vacStTam=\vacVTTam$.
+
+\textbf{Proporção no programa.} $\hat p_R=\vacSomaP/\vacSomaM=\vacP$, com $s_d^2=\vacSdP$ e $\Vh=\vacVP$.
+
+\begin{table}[H]\centering
+\caption{Estimativas sob AC1S com as três localidades sorteadas.}\label{tab:ac1s}
+\begin{tabular}{@{}lllrrr@{}}\toprule
+Parâmetro & Estimador & Estimativa & $\Vh$ & EP & CV\\\midrule
+Renda média (SM) & razão & $\vacRenda$ & $\vacVRenda$ & $\vacEPRenda$ & $\vacCVRenda\%$\\
+Tamanho médio & razão & $\vacTam$ & $\vacVTam$ & $\vacEPTam$ & $\vacCVTam\%$\\
+Total de moradores & HT & $\vacTTam$ & $\vacVTTam$ & $\vacEPTTam$ & $\vacCVTTam\%$\\
+Proporção no programa & razão & $\vacP$ & $\vacVP$ & $\vacEPP$ & $\vacCVP\%$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Intervalo de 98\% de confiança para $P_{prog}$ (item c)}
+\begin{equation}
+IC_{98\%}(P)=\hat p_R\pm2{,}33\times\EP(\hat p_R)=\vacP\pm2{,}33\times\vacEPP=[\,\vacLI\ ;\ \vacLS\,].
+\end{equation}
+
+\resposta O intervalo vai de $\vacLI$ a $\vacLS$ e \textbf{não contém} o valor populacional $P_{prog}=\vPProg$, que fica logo abaixo do limite inferior. A razão é que a variância foi estimada com apenas $a=3$ conglomerados, isto é, com $a-1=2$ graus de liberdade, o que a torna muito instável. Calculando o estimador nas 35 amostras possíveis (Tabela~\ref{tab:exata}), o desvio-padrão verdadeiro de $\hat p_R$ é $\vexDPP$, cerca de 2,2 vezes o erro-padrão estimado. Com tão poucos conglomerados, seria mais adequado usar o quantil $t_{2;\,0{,}99}=6{,}96$ no lugar de $z=2{,}33$; o intervalo ficaria cerca de três vezes mais largo e conteria $P$.
+
+\subsection{Justificativa dos estimadores (item d)}
+
+\textbf{Horvitz--Thompson para o total.} O estimador pondera cada conglomerado pelo inverso de sua probabilidade de inclusão. Como
+\begin{equation}
+E\Big[\sum_{i\in s}\frac{t_i}{\pi_i}\Big]=\sum_{i=1}^{A}\pi_i\,\frac{t_i}{\pi_i}=T,
+\end{equation}
+ele é exatamente não viesado para o total em qualquer plano com $\pi_i>0$. Além disso, não exige conhecer $N$ nem os tamanhos $M_i$ dos conglomerados não sorteados.
+
+\textbf{Razão para médias e proporções com $M_i$ desiguais.} A média por elemento é um quociente de dois totais:
+\begin{equation}
+\bar Y=\frac{T}{N}=\frac{\sum_{i=1}^{A}t_i}{\sum_{i=1}^{A}M_i}.
+\end{equation}
+Dividir o estimador HT por $N$ faria a variância incluir a variação dos tamanhos $M_i$: um conglomerado grande tem total grande mesmo com média igual às demais. No estimador de razão $\sum t_i/\sum M_i$, numerador e denominador crescem juntos, e essa fonte de variação se cancela. Sua variância depende de $d_i=t_i-\bar YM_i$, pequeno quando as médias dos conglomerados são parecidas, como neste caso (Tabela~\ref{tab:local}). O custo é um viés de ordem $1/a$, desprezível na prática. O estimador também mantém a proporção no intervalo $[0,1]$.
+
+\subsubsection*{Verificação pela distribuição amostral exata}
+Como existem apenas $\binom{7}{3}=35$ amostras possíveis, os estimadores foram calculados em todas elas, o que fornece sua esperança e seu desvio-padrão exatos.
+
+\begin{table}[H]\centering
+\caption{Distribuição exata dos estimadores da AC1S nas 35 amostras possíveis.}\label{tab:exata}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Estimador & $E(\hat\theta)$ & Parâmetro & DP verdadeiro\\\midrule
+Renda: razão $\sum t_i/\sum M_i$ & $\vexRenda$ & $\vmuRenda$ & $\vexDPRenda$\\
+Renda: HT, $\hat T_{HT}/N$ & $\vexRendaHT$ & $\vmuRenda$ & $\vexDPRendaHT$\\
+Tamanho: razão & $\vexTam$ & $\vmuTam$ & $\vexDPTam$\\
+Proporção: razão & $\vexP$ & $\vPProg$ & $\vexDPP$\\
+Total de moradores: HT & $\vexTHT$ & $\vTMor$ & $\vexDPTHT$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figuras/f4_exata_ac1s.png}
+\caption{Renda média estimada em cada uma das 35 amostras possíveis. O estimador HT é centrado no parâmetro, mas muito mais disperso que o estimador de razão.}\label{fig:exata}
+\end{figure}
+
+A Tabela~\ref{tab:exata} confirma a teoria: os dois estimadores da renda média são praticamente não viesados, mas a variância do HT é $\vexRazHT$ vezes maior que a do estimador de razão.
+
+%======================================================================
+\section{Amostragem estratificada (Questão 5)}\label{sec:ae}
+
+\subsection{Escolha da variável de estratificação (item a)}
+Na amostragem estratificada com alocação proporcional, a variância da média é comparada à da AAS de mesmo tamanho:
+\begin{equation}
+\Var(\bar y_{st})_{prop}=\frac{1-f}{n}\sum_{h=1}^{H}W_hS_h^2,\qquad W_h=\frac{N_h}{N},\qquad\text{contra}\qquad \Var(\bar y)_{AAS}=\frac{1-f}{n}\,S^2.
+\end{equation}
+A variabilidade total se decompõe em uma parte dentro dos estratos e outra entre eles:
+\begin{equation}
+(N-1)S^2=\underbrace{\sum_h(N_h-1)S_h^2}_{\text{dentro}}+\underbrace{\sum_hN_h(\mu_h-\mu)^2}_{\text{entre}},\qquad \eta^2=\frac{SQ_{entre}}{SQ_{total}}.
+\end{equation}
+A estratificação elimina do erro a parcela entre estratos. Uma boa variável de estratificação gera, portanto, estratos homogêneos internamente ($S_h^2$ pequeno) e com médias diferentes entre si ($\eta^2$ alto).
+
+\begin{table}[H]\centering\small
+\caption{Diagnóstico das variáveis candidatas para a renda ($S^2=\vestSQ$; $\Var_{AAS}=\vestVaas$).}\label{tab:candidatas}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Variável & $H$ & $\eta^2$ & $S^2_{dentro}$ & Ampl.\ médias & $\Var_{prop}$ & Redução\\\midrule
+local & 7 & $\vestLocEta\%$ & $\vestLocSw$ & $\vestLocAmp$ & $\vestLocVp$ & $\vestLocGanho\%$\\
+sexo & 2 & $\vestSexoEta\%$ & $\vestSexoSw$ & $\vestSexoAmp$ & $\vestSexoVp$ & $\vestSexoGanho\%$\\
+ensino & 4 & $\vestEnsEta\%$ & $\vestEnsSw$ & $\vestEnsAmp$ & $\vestEnsVp$ & $\vestEnsGanho\%$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figuras/f5_estratos.png}
+\caption{Renda média $\pm$ 1 desvio-padrão em cada categoria das variáveis candidatas.}\label{fig:estratos}
+\end{figure}
+
+\resposta A variável escolhida é \textbf{ensino}.
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{Diferença entre as médias:} a renda média vai de 2,04 SM (fundamental) a 9,61 SM (pós-graduação), e a estatística $F=\vestEnsF$ é muito elevada. O grau de instrução explica $\eta^2=\vestEnsEta\%$ da variância da renda.
+\item \textbf{Homogeneidade interna:} a variância dentro dos estratos é $\vestEnsSw$, menos da metade da variância total $S^2=\vestSQ$.
+\item \textbf{Ganho esperado:} com o mesmo $n=600$, a variância da média cai $\vestEnsGanho\%$ em relação à AAS. Para obter a mesma precisão, uma AAS precisaria de cerca de 1.350 domicílios.
+\item \textbf{Demais candidatas:} em \textit{local}, $\eta^2=\vestLocEta\%$, pois as localidades têm praticamente a mesma distribuição de renda. Em \textit{sexo}, $\eta^2=\vestSexoEta\%$, e a variável é quase constante (12.155 mulheres e 60 homens). Nenhuma das duas reduz a variância.
+\end{itemize}
+
+\subsection{Alocação proporcional (item b)}
+O tamanho de cada estrato na amostra é $n_h=n\,N_h/N=600\times W_h$. Os valores foram arredondados pelo método dos maiores restos, para que a soma seja exatamente 600.
+
+\begin{table}[H]\centering
+\caption{Alocação proporcional de $n=600$ por grau de instrução.}\label{tab:alocacao}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Estrato & $N_h$ & $W_h$ & $\mu_h$ & $S_h^2$ & $n\,W_h$ & $n_h$\\\midrule
+\vtabEns
+\midrule
+Total & $\vN$ & 1 & $\vmuRenda$ & & 600 & \textbf{600}\\\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Síntese e análise comparativa (Questão 6)}\label{sec:sintese}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption{Parâmetros populacionais e estimativas de cada plano (CV = EP/estimativa; erro relativo = (estimativa $-$ parâmetro)/parâmetro).}\label{tab:sintese}
+\begin{tabular}{@{}llllllll@{}}\toprule
+Parâmetro & Verdadeiro & Plano & Estimativa & $\Vh$ & EP & CV & Erro rel.\\\midrule
+\vtabSintese
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figuras/f6_sintese.png}
+\caption{Estimativa $\pm$ 1 EP de cada plano; a linha tracejada marca o parâmetro populacional.}\label{fig:sintese}
+\end{figure}
+
+\resposta Pela Tabela~\ref{tab:sintese}, para a renda média, o tamanho médio e a proporção no programa, a \textbf{AC1S} apresentou a menor variância estimada e ficou mais próxima dos parâmetros, com erros relativos de $-0{,}43\%$, $-0{,}75\%$ e $+1{,}36\%$. Para o total de fumantes, o \textbf{estimador de razão} superou a expansão simples da AAS em variância e em proximidade.
+
+Essa leitura direta exige três ressalvas técnicas:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Tamanhos de amostra diferentes.} A AC1S observou \vacNc{} domicílios, quase nove vezes os 600 da AAS. A comparação adequada usa o efeito do plano, $\text{deff}=\Var_{AC1S}/\Var_{AAS}(n=\vacNc)$, calculado com as variâncias exatas das 35 amostras: renda $\vdeffRenda$, tamanho $\vdeffTam$ e proporção $\vdeffP$. Por elemento observado, a AC1S foi equivalente ou ligeiramente melhor que a AAS para renda e proporção, porque as localidades são heterogêneas internamente e parecidas entre si. Para o tamanho da família, foi cerca de 2,7 vezes pior.
+\item \textbf{Variância instável com poucos conglomerados.} Com $a=3$, a variância da AC1S tem apenas 2 graus de liberdade. O intervalo de 98\% da AC1S não conteve $P_{prog}$, enquanto o da AAS conteve. A precisão aparente da AC1S é, em parte, resultado dessa instabilidade.
+\item \textbf{Totais.} Para o total de moradores, o estimador HT da AC1S teve variância maior que a da AAS ($\vacVTTam$ contra $\vaasVTMor$), por herdar a variação dos tamanhos $M_i$.
+\end{enumerate}
+
+%======================================================================
+\section{Considerações finais}
+
+O trabalho comparou três formas de estimar parâmetros de uma mesma população. Com a mesma amostra de 600 domicílios, o estimador de razão reduziu em $\vrazGanho\%$ a variância do total de fumantes, porque aproveita a correlação ($\rho\approx0{,}6$) com uma variável auxiliar de total conhecido. O viés introduzido é desprezível.
+
+A amostragem por conglomerados exige visitar apenas três localidades, o que reduz custo e dispensa um cadastro completo de domicílios. Sua menor variância nominal decorre, porém, do grande número de domicílios observados, e não de maior eficiência do desenho. Com apenas três conglomerados, a estimativa da variância é instável.
+
+Para uma nova pesquisa voltada à renda média, a estratificação por grau de instrução, com alocação proporcional, reduz a variância em cerca de $\vestEnsGanho\%$ em relação à AAS de mesmo tamanho.
+
+%======================================================================
+\begin{thebibliography}{9}
+\singlespacing
+\bibitem{cochran} COCHRAN, W. G. \textit{Técnicas de amostragem}. Rio de Janeiro: Fundo de Cultura, 1965.
+\bibitem{silva} SILVA, P. L. N.; BIANCHINI, Z. M.; DIAS, A. J. R. \textit{Amostragem: teoria e prática usando R}. Rio de Janeiro: ENCE/IBGE.
+\end{thebibliography}
+
+%======================================================================
+\appendix
+\section{Código Python}\label{ap:codigo}
+\singlespacing
+O script abaixo lê a planilha, faz a limpeza dos dados, executa os cálculos das Questões 1 a 6 e grava os resultados em \texttt{resultados.json}. Os números deste relatório foram gerados a partir desse arquivo. Uso: \texttt{python analise\_amostragem.py Trabalho\_Amostragem\_Base\_Revisada.xlsx}.
+
+\lstinputlisting[language=Python]{codigo_listagem.py}
+
+\end{document}

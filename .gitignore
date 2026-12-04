@@ -1,0 +1,8 @@
+*.xlsx
+script/saida_console.txt
+__pycache__/
+apresentacao/_formulas/
+*.aux
+*.log
+*.out
+*.toc
