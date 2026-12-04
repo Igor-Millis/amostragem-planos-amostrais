@@ -2,7 +2,11 @@
 
 Trabalho prático da disciplina de Amostragem: estimação numa população finita de N = 12.215 domicílios (7 localidades) sob diferentes planos amostrais, comparados com os parâmetros populacionais conhecidos.
 
-**Apresentação:** <https://igor-millis.github.io/amostragem-planos-amostrais/> (← → para navegar, Esc para visão geral, F para tela cheia)
+**Autor:** Igor Lima Millis · Estatística · Universidade Federal do Espírito Santo (UFES)
+
+- **Apresentação:** <https://igor-millis.github.io/amostragem-planos-amostrais/> (← → para navegar, Esc para visão geral, F para tela cheia)
+- **Roteiro da apresentação (PDF):** <https://igor-millis.github.io/amostragem-planos-amostrais/apresentacao/roteiro_apresentacao.pdf>
+- **Relatório de entrega (PDF):** <https://igor-millis.github.io/amostragem-planos-amostrais/relatorio/relatorio_entrega.pdf>
 
 ## Questões respondidas
 
