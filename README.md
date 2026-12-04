@@ -18,6 +18,7 @@ Trabalho prático da disciplina de Amostragem: estimação numa população fini
 ## Arquivos
 
 - `apresentacao/` — slides em HTML (arquivo único) e PDF
+- `apresentacao/roteiro_apresentacao.pdf` — roteiro de fala slide a slide, com o que dizer, cada parte do slide e as decisões tomadas
 - `relatorio/relatorio_entrega.pdf` — relatório técnico de entrega
 - `relatorio/relatorio_amostragem.pdf` — relatório didático, passo a passo
 - `script/` — código Python que faz todos os cálculos e gera figuras, relatórios e slides

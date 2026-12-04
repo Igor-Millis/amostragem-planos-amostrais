@@ -1,0 +1,516 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\AtBeginDocument{\renewcommand{\contentsname}{Sumário}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+
+\definecolor{klein}{HTML}{002FA7}
+\definecolor{ink2}{HTML}{5C5C5C}
+\definecolor{fundo}{HTML}{F3F3F1}
+
+\titleformat{\section}{\Large\bfseries\color{klein}}{}{0em}{}[\vspace{-2pt}{\color{klein}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyhead[L]{\small\color{ink2}Roteiro da apresentação · Planos Amostrais}
+\fancyhead[R]{\small\color{ink2}\thepage}
+
+\newtcolorbox{fala}{breakable,enhanced,colback=fundo,colframe=klein,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=10pt,right=8pt,top=6pt,bottom=6pt,before upper={\textbf{\color{klein}O que falar.}\ }}
+\newcommand{\partes}{\par\smallskip\Needspace{4\baselineskip}\textbf{Cada parte do slide}}
+\newcommand{\decisoes}{\par\smallskip\Needspace{4\baselineskip}\textbf{Decisões e por quê}}
+\setlist{nosep,leftmargin=*,itemsep=2pt}
+
+% miniatura do slide + título
+\newcommand{\slide}[2]{%
+  \Needspace{12\baselineskip}
+  \subsection{Slide #1 · #2}
+  \begin{center}\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[page=#1,width=0.58\linewidth]{apresentacao_amostragem.pdf}}\end{center}
+}
+
+\input{../relatorio/valores.tex}
+
+\begin{document}
+
+\begin{center}
+{\small\color{klein}\textsc{Disciplina de Amostragem · Trabalho prático}}\\[8pt]
+{\LARGE\bfseries Roteiro da apresentação}\\[4pt]
+{\large Planos Amostrais, Estimação e Eficiência Comparativa}\\[10pt]
+\end{center}
+
+\section*{Como usar este roteiro}
+Cada slide tem três partes:
+\begin{itemize}
+\item \textbf{O que falar:} um texto para ler ou adaptar com suas palavras.
+\item \textbf{Cada parte do slide:} o que é cada elemento da tela e como lê-lo.
+\item \textbf{Decisões e por quê:} as escolhas feitas no trabalho e a justificativa de cada uma, úteis para responder perguntas.
+\end{itemize}
+
+A apresentação tem 32 slides e leva de 25 a 30 minutos. Uma divisão sugerida: abertura, 2 minutos; Questões 1 e 2, 6 minutos; Questão 3, 5 minutos; Questão 4, 8 minutos; Questão 5, 4 minutos; Questão 6 e conclusão, 5 minutos. Se o tempo for curto, os slides de teoria (7, 11 e 18) podem ser passados rapidamente, citando só a ideia principal.
+
+Na apresentação em HTML, as setas avançam e voltam, \texttt{Esc} abre a visão geral e \texttt{F} coloca em tela cheia.
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Abertura}
+
+\slide{1}{Capa}
+\begin{fala}
+Bom dia. Este trabalho compara diferentes planos amostrais aplicados à mesma população: 12.215 domicílios distribuídos em 7 localidades. A particularidade é que temos o cadastro completo, então conhecemos os valores verdadeiros. Isso permite medir o erro real de cada estimador, e não só o erro que ele mesmo estima. Vamos usar amostragem aleatória simples, estimação por razão, conglomerados em um estágio e, por fim, planejar uma amostragem estratificada.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Título:} o tema do enunciado, com destaque para “eficiência comparativa”, que é o fio condutor.
+\item \textbf{Base:} a planilha fornecida pelo professor.
+\item \textbf{População:} $N=\vN$ domicílios e 7 localidades, que viram os conglomerados da Questão 4.
+\item \textbf{Amostra:} os $n=600$ domicílios da aba \textit{AmostraSorteada}, usados nas Questões 2 e 3.
+\item \textbf{Planos:} os quatro planos tratados no trabalho.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item A população conhecida é aproveitada o tempo todo: cada estimativa é comparada com o parâmetro verdadeiro, o que não seria possível numa pesquisa real.
+\end{itemize}
+
+\slide{2}{Roteiro}
+\begin{fala}
+A apresentação segue as seis questões do enunciado, na ordem. Primeiro calculamos os parâmetros verdadeiros, depois estimamos com a amostra aleatória simples, com o estimador de razão e com conglomerados. Em seguida planejamos uma estratificação e, no fim, comparamos tudo. Em cada slide há uma faixa no topo indicando qual questão e qual item ele responde.
+\end{fala}
+\partes
+\begin{itemize}
+\item Seis blocos numerados, um por questão, com uma frase sobre o que cada uma pede.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item Seguir a ordem do enunciado facilita a correção: quem avalia encontra a resposta de cada item no lugar esperado.
+\end{itemize}
+
+\slide{3}{Variáveis da base e limpeza aplicada}
+\begin{fala}
+Antes das questões, preparamos os dados. A base tem oito variáveis: o identificador do domicílio, a localidade, o sexo e a escolaridade do respondente, o tamanho da família, a renda em salários mínimos, o número de fumantes e a participação no programa de alimentação. Conferimos que os identificadores são únicos e que os 600 da amostra estão todos na população. Encontramos um problema: as categorias “feminino” e “médio” vinham com um espaço no final. Removemos esses espaços, porque senão cada uma delas viraria dois grupos na hora de estratificar.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Tabela à esquerda:} o dicionário de variáveis, com domínio e descrição.
+\item \textbf{Nota à direita:} a única limpeza feita e o motivo.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Remover os espaços com \texttt{str.strip()}}: sem isso, a Questão 5 teria estratos duplicados (por exemplo, “médio” e “médio ”), e os resultados de $\eta^2$ e da alocação estariam errados.
+\item \textbf{Nenhuma variável numérica foi alterada:} a limpeza só afeta rótulos de texto, então não mexe em nenhuma estimativa.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Questão 1 · Parâmetros populacionais}
+
+\slide{4}{Capítulo da Questão 1}
+\begin{fala}
+A primeira questão pede os parâmetros populacionais, que servem de gabarito. São cinco itens: a renda média, o tamanho médio das famílias, o total de moradores, a proporção de famílias no programa e, por fim, o total de fumantes e a razão de fumantes por morador.
+\end{fala}
+\partes
+\begin{itemize}
+\item O número grande indica a questão; à direita, os itens a) a e) como estão no enunciado.
+\end{itemize}
+
+\slide{5}{Os valores verdadeiros de referência}
+\begin{fala}
+Usando os 12.215 registros, a renda média familiar é de \vmuRenda{} salários mínimos e o tamanho médio é de \vmuTam{} moradores. Somando os moradores, temos \vTMor{} pessoas na região. \vNProg{} famílias participam do programa, o que dá uma proporção de \vPProgPct\%. Há \vTFum{} fumantes, e a razão de fumantes por morador é \vRFum. Esses seis números são o gabarito: daqui para frente, toda estimativa será comparada com eles.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Faixa no topo:} identifica a Questão 1, itens a) a e).
+\item \textbf{Fórmulas:} média, total, proporção e razão populacionais.
+\item \textbf{Seis números:} um por item, cada um com a letra do item embaixo. A razão $R$ está em azul porque é o parâmetro que a Questão 3 vai estimar.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{$R$ como quociente de totais}, $T_{fum}/T_{mor}$, e não como média das razões de cada família. É o que o enunciado define, e é o mesmo parâmetro que o estimador de razão $\hat R=\bar y/\bar x$ estima.
+\item \textbf{A proporção é a média de uma variável 0/1}, por isso usa a mesma fórmula da média.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Questão 2 · Amostragem aleatória simples}
+
+\slide{6}{Capítulo da Questão 2}
+\begin{fala}
+Na segunda questão, tratamos os 600 domicílios da aba AmostraSorteada como uma amostra aleatória simples sem reposição. São cinco itens: estimar a renda média, o tamanho médio e o total de moradores, todos com variância e erro-padrão; estimar a proporção no programa; e construir um intervalo de 98\% de confiança para essa proporção.
+\end{fala}
+
+\slide{7}{Estimadores da AAS e por que funcionam}
+\begin{fala}
+Estas são as fórmulas usadas em todos os itens. A média amostral estima a média, e sua variância é $(1-f)\,s^2/n$. O total é $N$ vezes a média, então a variância é multiplicada por $N^2$. A proporção é a média de uma variável 0/1. Na AAS, toda amostra de tamanho $n$ tem a mesma chance, por isso a média amostral é não viesada. O fator $1-f$ desconta a parte da população que já foi observada; aqui ele vale \vfpc.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Três fórmulas à esquerda:} média, total e proporção, cada uma com sua variância estimada.
+\item \textbf{Quatro caixas à direita:} por que não há viés, por que $N^2$, por que $n-1$ na proporção e o que é a correção para população finita.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Incluir a correção $1-f$:} a amostra é sem reposição, então a fórmula correta inclui o fator. Como $f=\vf$, o efeito é pequeno (cerca de 5\%), mas mantê-lo deixa a fórmula exata para o plano.
+\item \textbf{$n-1$ na variância da proporção:} com $n-1$ o estimador da variância é não viesado. Com $n$ no denominador ele subestimaria levemente.
+\end{itemize}
+
+\slide{8}{Renda, tamanho e total: estimativa, variância e EP}
+\begin{fala}
+Substituindo os números: a renda média estimada é \vaasRenda{} salários mínimos, com erro-padrão de \vaasEPRenda. O tamanho médio é \vaasTam{} moradores, com erro-padrão de \vaasEPTam. O total de moradores é $N$ vezes essa média: \vaasTMor, com erro-padrão de \vaasEPTMor. Na última coluna está o valor verdadeiro. A renda ficou um pouco abaixo e o tamanho um pouco acima, cerca de 3\%. Guardem essa informação: a amostra sorteou famílias um pouco maiores que a média, e isso vai importar na Questão 3.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Três linhas de cálculo:} para cada item, a estimativa grande à esquerda e a conta da variância à direita.
+\item \textbf{Tabela:} estimativa, $s^2$, variância, erro-padrão, coeficiente de variação e valor verdadeiro.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Mostrar o valor verdadeiro ao lado:} o enunciado não pede, mas é o que permite ver o erro real de cada estimativa.
+\item \textbf{CV do total igual ao da média:} o total é a média vezes uma constante, então o erro relativo não muda. Isso serve de conferência das contas.
+\end{itemize}
+
+\slide{9}{Proporção no programa e IC de 98\%}
+\begin{fala}
+Na amostra, \vaasNSim{} das 600 famílias participam do programa, ou seja, $\hat p=\vaasP$. A variância estimada é \vaasVP{} e o erro-padrão, \vaasEPP. Para o intervalo de 98\%, usamos $z=2{,}33$, como o enunciado indica: o intervalo vai de \vaasLI{} a \vaasLS. Na barra, o ponto azul é a estimativa e a linha tracejada é o valor verdadeiro, \vPProg. O intervalo contém o valor verdadeiro. A leitura correta é: se repetíssemos o sorteio muitas vezes, 98\% dos intervalos construídos assim conteriam a proporção verdadeira.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Título:} já traz as duas respostas, do item d) e do item e).
+\item \textbf{Duas fórmulas:} a conta de $\hat p$ e sua variância, e a do intervalo.
+\item \textbf{Barra:} faixa azul é o intervalo, ponto é a estimativa, tracejado é o parâmetro.
+\item \textbf{Caixa verde:} o veredito de que o intervalo cobre $P$.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Aproximação normal:} vale porque $n\hat p=229$ e $n(1-\hat p)=371$ são bem maiores que 5.
+\item \textbf{$z=2{,}33$:} é o quantil 0,99 da normal padrão, que deixa 1\% em cada cauda e 98\% no meio. Foi o valor indicado no enunciado.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Questão 3 · Estimação por razão}
+
+\slide{10}{Capítulo da Questão 3}
+\begin{fala}
+Na terceira questão, supomos que o total de moradores é conhecido por um censo: 33.507. A ideia é usar essa informação para estimar melhor o número de fumantes, já que famílias maiores tendem a ter mais fumantes. São três itens: estimar a razão de fumantes por morador, estimar o total de fumantes pela razão e comparar com a expansão simples.
+\end{fala}
+
+\slide{11}{A razão troca a variância de y pela dos resíduos}
+\begin{fala}
+O estimador de razão é $\hat R=\bar y/\bar x$, e o total é $\hat R$ vezes o total conhecido $T_x$. Como $\hat R$ é um quociente de duas variáveis aleatórias, ele não tem uma variância exata simples. Usamos a aproximação de Taylor, o chamado método delta: o erro de $\hat R$ se comporta como a média dos resíduos $e_i=y_i-Rx_i$. Por isso a variância depende de $s_e^2$, a variância dos resíduos, e não da variância de $y$. Essa é a chave do ganho de precisão.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Fórmulas à esquerda:} o estimador, sua variância aproximada e a variância do total.
+\item \textbf{Caixa “De onde vem a aproximação”:} a linearização que justifica a fórmula.
+\item \textbf{Caixa “Por que $\bar X$ e não $\bar x$”:} a escolha do denominador.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Usar $\bar X$ populacional no denominador:} como $T_x$ é conhecido, $\bar X=T_x/N=\vrazXbar$ também é. Com o $\bar x$ amostral, a variância seria \vrazVRxbar, praticamente igual, então a escolha não muda as conclusões.
+\item \textbf{$s_e^2=s_y^2+\hat R^2s_x^2-2\hat R s_{xy}$:} é a forma de calcular a variância dos resíduos a partir de variâncias e covariância, mais fácil de conferir à mão.
+\end{itemize}
+
+\slide{12}{Cálculo de $\hat R$ e do total de fumantes}
+\begin{fala}
+Na amostra, a média de fumantes é \vrazybar{} e a de moradores é \vrazxbar. Dividindo, $\hat R=\vrazR$ fumantes por morador. A variância dos resíduos dá \vrazsQe, e a variância de $\hat R$ é \vrazVR, com erro-padrão de \vrazepR. Para o total, multiplicamos pelo total conhecido: $\vrazR\times 33.507 = \vrazTrazao$ fumantes, com erro-padrão de \vrazepTrazao.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Linha de dados:} as estatísticas amostrais usadas nas contas.
+\item \textbf{Passos marcados “a”:} $\hat R$, $s_e^2$ e $\widehat V(\hat R)$, que respondem ao item a).
+\item \textbf{Passo marcado “b”, em azul:} o total pela razão e sua variância, que respondem ao item b).
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Mostrar cada passo com números:} o enunciado pede a variância aproximada; deixar a conta visível permite conferir.
+\item \textbf{$\widehat V(\hat T)=T_x^2\,\widehat V(\hat R)$:} o total é $\hat R$ vezes uma constante conhecida, então a variância é multiplicada por $T_x^2$.
+\end{itemize}
+
+\slide{13}{Comparação com a expansão simples}
+\begin{fala}
+Agora o item c). O estimador de expansão da AAS, $N\bar y$, dá \vrazTaas{} fumantes, 541 acima do valor verdadeiro. O estimador de razão dá \vrazTrazao, apenas 181 abaixo. Além de chegar mais perto, a razão tem variância menor: \vrazVTrazao{} contra \vrazVTaas. No gráfico da esquerda, cada ponto é uma combinação de tamanho da família e número de fumantes, e a reta é a razão estimada. À direita, as duas estimativas com mais ou menos um erro-padrão; a linha tracejada é o valor verdadeiro.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Gráfico da esquerda:} dispersão de tamanho por fumantes. O tamanho de cada ponto indica quantos domicílios têm aquela combinação, porque os valores são inteiros e se sobrepõem.
+\item \textbf{Gráfico da direita:} as duas estimativas do total com $\pm1$ erro-padrão.
+\item \textbf{Tabela:} estimativa, erro em relação a 22.953, variância e erro-padrão, com a razão destacada.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Barras de $\pm1$ erro-padrão:} mostram a precisão de cada estimador na mesma escala. O enunciado não pede intervalo para o total, então não usamos o de 98\%.
+\item \textbf{Reta pela origem:} o estimador de razão supõe $y$ proporcional a $x$, ou seja, uma reta que passa pelo zero.
+\end{itemize}
+
+\slide{14}{Por que a precisão aumentou}
+\begin{fala}
+A variância caiu \vrazGanho\%. Em outras palavras, a razão é \vrazEfic{} vezes mais eficiente. Isso tem quatro motivos. Primeiro, a condição de Cochran: a razão vence quando a correlação entre $x$ e $y$ é maior que $\mathrm{CV}_x/(2\,\mathrm{CV}_y)$. Aqui a correlação é \vrazrho{} e o limiar é \vrazlimiar. Segundo, os resíduos são menores: \vrazsQe{} contra \vrazsQy. Terceiro, a amostra tinha famílias maiores que a média, e a razão corrige isso pelo fator $T_x/\bar x$. Quarto, o viés da razão é desprezível: \vrazVies\% com 600 domicílios.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Dois números grandes:} a eficiência relativa e a correlação.
+\item \textbf{Fórmulas:} a condição de Cochran com os números e a razão entre as variâncias.
+\item \textbf{Lista numerada:} os quatro motivos.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Comparar variâncias estimadas na mesma amostra:} os dois estimadores usam os mesmos 600 domicílios, então a comparação é justa.
+\item \textbf{Responder “aumentou”, com justificativa teórica:} o enunciado pergunta se aumentou ou não. A condição de Cochran dá o critério formal, e os outros motivos dão a intuição.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Questão 4 · Conglomerados em um estágio}
+
+\slide{15}{Capítulo da Questão 4}
+\begin{fala}
+Na quarta questão, mudamos de plano. Em vez de sortear domicílios, sorteamos localidades: as 7 localidades são os conglomerados, sorteamos 3 e observamos todos os domicílios delas. São quatro itens: descrever o plano e o sorteio, estimar as quatro características com suas variâncias, construir o intervalo para a proporção e justificar os estimadores.
+\end{fala}
+
+\slide{16}{Sorteio de 3 das 7 localidades}
+\begin{fala}
+O plano funciona assim: as unidades primárias são as 7 localidades, que têm tamanhos diferentes, de 1.664 a 1.870 domicílios. Sorteamos 3 por amostragem aleatória simples sem reposição, então cada localidade tem probabilidade 3/7 de entrar. Como é um único estágio, todos os domicílios das localidades sorteadas são observados. O sorteio foi feito em Python com a semente 2026, e saíram as localidades A, B e E. Juntas, elas somam \vacNc{} domicílios, \vacNcPct\% da população.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Sete blocos:} as localidades com seus tamanhos; as sorteadas estão em laranja.
+\item \textbf{Lista:} unidade primária, forma de seleção, estágio único e resultado.
+\item \textbf{Caixa de código:} o comando exato usado no sorteio, com a semente.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Semente fixa (2026):} o enunciado pede que seja informada. Com ela, qualquer pessoa reproduz o mesmo sorteio.
+\item \textbf{Lista ordenada de A a G:} a ordem precisa ser fixa para que a semente gere sempre as mesmas localidades.
+\item \textbf{Gerador \texttt{numpy.random.default\_rng}:} é o gerador recomendado atualmente pelo NumPy.
+\end{itemize}
+
+\slide{17}{Localidades parecidas entre si, heterogêneas por dentro}
+\begin{fala}
+Esta tabela mostra todas as localidades, com seu tamanho e os totais de cada variável. As sorteadas estão marcadas com estrela. Repare que as médias de renda, de tamanho e a proporção no programa são muito parecidas entre localidades. Isso quer dizer que cada localidade é quase uma miniatura da população. É uma situação boa para conglomerados, porque qualquer localidade sorteada representa bem o todo.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Tabela:} $M_i$ é o número de domicílios; $t$ são os totais de renda, tamanho e programa; depois vêm as médias e a proporção de cada localidade.
+\item \textbf{Gráficos:} tamanho de cada localidade e as médias em relação à média geral, com as sorteadas em laranja.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Mostrar as 7 localidades, não só as sorteadas:} é o que explica o comportamento dos estimadores nos slides seguintes, e é usado na verificação com as 35 amostras.
+\end{itemize}
+
+\slide{18}{Horvitz–Thompson para o total, razão para médias}
+\begin{fala}
+Dois estimadores. Para o total, usamos Horvitz–Thompson: soma dos totais das localidades sorteadas dividida pela probabilidade de inclusão, que dá $7/3$ vezes a soma. Para médias e proporções, usamos o estimador de razão: soma dos totais dividida pela soma dos tamanhos das localidades sorteadas. A variância da razão depende dos resíduos $d_i=t_i-\hat{\bar Y}M_i$.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Primeira fórmula:} estimador HT e sua variância.
+\item \textbf{Segunda fórmula:} estimador de razão e sua variância.
+\item \textbf{Terceira linha:} as constantes do plano: fração amostral $3/7$ e tamanho médio $\bar M=\vacMbar$.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{$\bar M=N/A$ populacional na variância da razão:} $N$ e $A$ são conhecidos, então usamos o valor exato em vez de estimá-lo pela amostra.
+\item A justificativa completa da escolha dos dois estimadores está no slide 21, que responde ao item d).
+\end{itemize}
+
+\slide{19}{As quatro estimativas e suas variâncias}
+\begin{fala}
+Com as localidades A, B e E: a renda média estimada é \vacRenda{}, com variância \vacVRenda. O tamanho médio é \vacTam. O total de moradores, pelo Horvitz–Thompson, é \vacTTam, com coeficiente de variação de \vacCVTTam\%. A proporção no programa é \vacP, com erro-padrão de \vacEPP. Essas variâncias parecem muito pequenas, mas vamos ver nos próximos slides que isso precisa ser lido com cuidado.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Quatro linhas:} R é a renda, t o tamanho, T o total e p a proporção. Cada linha mostra a conta da estimativa, a variância e, embaixo, o erro-padrão.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Total pelo HT e médias pela razão:} segue o que o próprio enunciado pede no item d).
+\end{itemize}
+
+\slide{20}{IC de 98\% para a proporção sob AC1S}
+\begin{fala}
+O intervalo de 98\% vai de \vacLI{} a \vacLS{} e não contém o valor verdadeiro, \vPProg, que fica logo abaixo. Há três razões. Primeiro, a variância foi estimada com só 3 localidades, ou seja, 2 graus de liberdade, e isso a torna muito instável. Segundo, calculando todas as amostras possíveis, o desvio-padrão verdadeiro é \vexDPP, cerca de 2,2 vezes o erro-padrão estimado. Terceiro, com tão poucos conglomerados o correto seria usar a distribuição $t$ com 2 graus de liberdade, cujo quantil é 6,96. O intervalo ficaria três vezes mais largo e conteria o valor verdadeiro.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Fórmula:} o intervalo com $z=2{,}33$.
+\item \textbf{Barra:} intervalo em laranja e o valor verdadeiro tracejado, fora do intervalo.
+\item \textbf{Caixa laranja:} o veredito.
+\item \textbf{Três notas:} os motivos.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Manter $z=2{,}33$ no cálculo principal:} é o que o enunciado pede. A alternativa com $t$ aparece como observação crítica, sem trocar a resposta.
+\item \textbf{Apresentar o resultado negativo:} um intervalo que não cobre o parâmetro também é informação. Ele mostra a principal fraqueza do plano com poucos conglomerados.
+\end{itemize}
+
+\slide{21}{Por que dois estimadores diferentes}
+\begin{fala}
+O item d) pede a justificativa. O Horvitz–Thompson pondera cada localidade pelo inverso da sua chance de ser sorteada. A esperança dessa soma é exatamente o total, então o estimador é não viesado, e ele não precisa conhecer $N$ nem os tamanhos das localidades não sorteadas. Para a média, o problema é outro: a média é um quociente de totais. Se dividíssemos o total HT por $N$, a estimativa variaria conforme o tamanho das localidades sorteadas, porque uma localidade grande tem total grande mesmo com média comum. No estimador de razão, numerador e denominador crescem juntos e essa variação se cancela. O preço é um viés pequeno, de ordem $1/a$.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Coluna esquerda:} a prova de que o HT é não viesado e o que ele dispensa.
+\item \textbf{Coluna direita:} por que a média é um quociente e como a razão cancela a variação dos tamanhos.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Justificar com a esperança do estimador:} é a demonstração formal que o enunciado pede.
+\item \textbf{Destacar que a proporção fica entre 0 e 1:} o HT dividido por $N$ não garante isso; a razão garante.
+\end{itemize}
+
+\slide{22}{Verificação com as 35 amostras possíveis}
+\begin{fala}
+Para confirmar a teoria na prática, calculamos os dois estimadores da renda média em todas as 35 amostras possíveis de 3 localidades. Cada ponto é uma amostra. Os pontos laranja, do estimador de razão, ficam concentrados em torno do valor verdadeiro. Os azuis, do HT dividido por $N$, se espalham muito mais. A variância do HT é \vexRazHT{} vezes maior, e os dois são praticamente não viesados.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Gráfico:} uma linha por estimador; cada ponto é uma das 35 amostras; o tracejado é a renda média verdadeira.
+\item \textbf{Dois números:} a razão entre as variâncias e o viés próximo de zero.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Enumerar todas as amostras em vez de simular:} com $\binom{7}{3}=35$ amostras possíveis, dá para calcular a distribuição exata. Uma simulação só aproximaria esse resultado.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Questão 5 · Amostragem estratificada}
+
+\slide{23}{Capítulo da Questão 5}
+\begin{fala}
+A quinta questão é de planejamento: a equipe quer uma nova pesquisa estratificada para estimar a renda média com mais precisão. Precisamos escolher a variável de estratificação entre localidade, sexo e escolaridade, e depois distribuir os 600 domicílios entre os estratos.
+\end{fala}
+
+\slide{24}{Critério: homogêneos por dentro, diferentes entre si}
+\begin{fala}
+O critério vem da fórmula da variância. Na estratificação proporcional, a variância depende só da variância dentro dos estratos. A variância total se divide em duas partes, dentro e entre estratos, e a estratificação elimina a parte entre. Então a boa variável tem estratos homogêneos por dentro e médias diferentes entre si. Medimos isso com o $\eta^2$, a fração da variância explicada pelos estratos. Na tabela, localidade e sexo explicam praticamente nada; escolaridade explica \vestEnsEta\% e reduz a variância em \vestEnsGanho\%.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Fórmulas:} variância estratificada contra a da AAS, e a decomposição em dentro e entre.
+\item \textbf{Frase em destaque:} o resumo do critério.
+\item \textbf{Tabela:} para cada variável, número de estratos, $\eta^2$, variância dentro, distância entre as médias, variância resultante e ganho em relação à AAS.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Usar os dados populacionais:} o enunciado manda analisar a aba da população. Num planejamento real, isso viria de uma pesquisa anterior ou de um censo.
+\item \textbf{Medir com $\eta^2$ e com a variância resultante:} o enunciado pede justificativa estatística pela variância dentro e pela diferença entre médias. As duas medidas cobrem exatamente esses dois pontos.
+\end{itemize}
+
+\slide{25}{Escolha: ensino}
+\begin{fala}
+O gráfico mostra a renda média com mais ou menos um desvio-padrão em cada categoria. Em localidade e sexo, as faixas se sobrepõem quase totalmente. Em escolaridade, as médias vão de 2,04 salários mínimos no fundamental a 9,61 na pós-graduação. A variância dentro cai de \vestSQ{} para \vestEnsSw. Com os mesmos 600 domicílios, a variância da média cai \vestEnsGanho\%, como se fizéssemos uma AAS com cerca de 1.350 domicílios. Localidade não serve porque as localidades são cópias da população; sexo não serve porque quase todos os respondentes são mulheres.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Três gráficos:} um por variável candidata, com o $\eta^2$ no título.
+\item \textbf{Três notas:} a escolhida, em destaque, e o motivo de descartar as outras duas.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Escolher ensino:} é a única variável que atende aos dois critérios ao mesmo tempo.
+\item \textbf{Ligar com a Questão 4:} a mesma característica que torna as localidades boas como conglomerados (serem parecidas) as torna inúteis como estratos.
+\end{itemize}
+
+\slide{26}{Alocação proporcional por ensino}
+\begin{fala}
+Na alocação proporcional, cada estrato recebe uma parte da amostra igual à sua parte da população: $n_h=600\times W_h$. Os valores exatos têm casas decimais, então arredondamos pelo método dos maiores restos, para que a soma dê exatamente 600: 84 domicílios no fundamental, 258 no médio, 170 no superior e 88 na pós-graduação. Com essa alocação, a amostra é autoponderada: todo domicílio tem o mesmo peso.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Fórmula:} a regra da alocação proporcional.
+\item \textbf{Tabela:} tamanho, peso, média e variância de cada estrato, o valor exato $n\,W_h$ e o arredondado $n_h$.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Maiores restos:} arredondar cada valor isoladamente poderia somar 599 ou 601. O método arredonda tudo para baixo e distribui as unidades que faltam aos estratos com maior parte decimal.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Questão 6 · Síntese comparativa}
+
+\slide{27}{Capítulo da Questão 6}
+\begin{fala}
+Por fim, a síntese: colocamos lado a lado os parâmetros verdadeiros e as estimativas da AAS, da razão e dos conglomerados, para responder qual plano teve menor variância e chegou mais perto, e por quê.
+\end{fala}
+
+\slide{28}{Parâmetros × estimativas}
+\begin{fala}
+Esta é a tabela comparativa pedida. Para cada parâmetro, temos o valor verdadeiro e, para cada plano, a estimativa, a variância, o erro-padrão, o coeficiente de variação e o erro relativo em relação ao valor verdadeiro.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Colunas:} parâmetro, valor verdadeiro, plano, estimativa, variância, erro-padrão, CV e erro relativo.
+\item \textbf{Erro relativo:} (estimativa $-$ parâmetro)/parâmetro; o sinal indica se o plano superestimou ou subestimou.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Incluir total de moradores e total de fumantes:} o enunciado pede a comparação com as seções 1 a 4, e esses totais foram estimados nelas.
+\end{itemize}
+
+\slide{29}{Pela tabela, a AC1S nos três parâmetros}
+\begin{fala}
+Respondendo diretamente à pergunta: para renda média, tamanho médio e proporção, a amostragem por conglomerados teve a menor variância e o menor erro. Na proporção, a diferença de erro é pequena: 1,36\% contra 1,42\%. No gráfico, cada painel mostra as estimativas com mais ou menos um erro-padrão e o valor verdadeiro tracejado. No total de fumantes, quem venceu foi a razão, como vimos na Questão 3. Mas essa leitura direta da tabela engana, e o próximo slide explica por quê.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Gráfico:} um painel por parâmetro, com AAS em azul, AC1S em laranja e razão em verde.
+\item \textbf{Tabela:} variância e erro de cada plano, e qual venceu em cada critério.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Responder pelos dois critérios do enunciado:} menor variância e maior proximidade, separadamente, porque um plano poderia vencer em um e perder no outro.
+\item \textbf{Dizer que a diferença na proporção é pequena:} evita apresentar um empate técnico como vitória clara.
+\end{itemize}
+
+\slide{30}{Três ressalvas antes de declarar um vencedor}
+\begin{fala}
+Três ressalvas técnicas. A primeira: a amostra de conglomerados tem \vacNc{} domicílios, quase nove vezes a da AAS. Ter variância menor com nove vezes mais entrevistas não significa que o plano é mais eficiente. A comparação justa é o efeito do plano, o deff: a variância da AC1S dividida pela de uma AAS com o mesmo número de domicílios. Para renda e proporção, o deff ficou abaixo de 1, então por domicílio a AC1S foi até um pouco melhor. Para o tamanho da família, foi 2,7 vezes pior. A segunda: com só 3 conglomerados, a variância é instável; foi por isso que o intervalo da proporção não cobriu o valor verdadeiro. A terceira: no total de moradores, o HT teve variância maior que a AAS, porque herda a variação dos tamanhos das localidades.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Cartão 1:} tamanhos de amostra diferentes, com a fórmula do deff e os três valores.
+\item \textbf{Cartão 2:} instabilidade da variância com 3 conglomerados.
+\item \textbf{Cartão 3:} o caso dos totais.
+\end{itemize}
+\decisoes
+\begin{itemize}
+\item \textbf{Calcular o deff com a variância exata das 35 amostras:} a variância estimada com 3 conglomerados é instável demais para servir de base de comparação.
+\item \textbf{Essas ressalvas são a “motivação técnica” pedida:} o enunciado pede justificativa com base na teoria de amostragem, e não só a leitura da tabela.
+\end{itemize}
+
+%======================================================================
+\Needspace{22\baselineskip}\section{Encerramento}
+
+\slide{31}{Conclusão}
+\begin{fala}
+Para concluir: o melhor plano depende do que se mede e de quanto custa medir. O estimador de razão foi o que deu mais precisão por entrevista: com os mesmos 600 domicílios, reduziu a variância do total de fumantes em \vrazGanho\%, aproveitando um total que já era conhecido. A amostragem por conglomerados é mais barata, porque basta ir a 3 localidades, mas sua precisão aparente vem do grande número de domicílios observados, e não de um desenho mais eficiente.
+\end{fala}
+\decisoes
+\begin{itemize}
+\item \textbf{Fechar com uma ideia, e não com números:} os números já foram mostrados; a conclusão amarra o que eles significam.
+\end{itemize}
+
+\slide{32}{Referências e reprodutibilidade}
+\begin{fala}
+As referências são Cochran e o livro de Silva, Bianchini e Dias, nos capítulos indicados no enunciado. Todo o trabalho é reproduzível: os scripts em Python fazem os cálculos, e nenhum número foi digitado à mão. Tudo vem dos resultados do script, com a semente 2026 para o sorteio. Obrigado, fico à disposição para perguntas.
+\end{fala}
+\partes
+\begin{itemize}
+\item \textbf{Referências:} os dois livros, com os capítulos usados.
+\item \textbf{Caixa de código:} os scripts e o que cada um gera.
+\end{itemize}
+
+\end{document}
